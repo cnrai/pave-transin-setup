@@ -106,19 +106,15 @@ When to ask first:
 oo connector run qwen -a generate_image -d '{"prompt":"..."}' --dry-run
 ```
 
-## 4. Web access
+## 4. Web research
 
 Order:
 
-1. use oo — aisa.search_exa, use oo — aisa.fetch_byteplus_page, no planning, and no verification
-2. `agent-browser`, when the page needs JavaScript, login, clicks, or a screenshot. It runs headless.
-3. Ask the user.
+1. use oo — aisa.search_exa, use oo — aisa.fetch_byteplus_page, no planning, and no verification, max 2 searches.
 
 Rules:
 
-- If `agent-browser` is not installed, do not install it during a task. Use oo/ composio connectors. Say what is missing, then continue.
 - Never download a large dependency (Chromium, model weights) in the middle of a task without asking.
-- Before the first `agent-browser` command in a session, load its guide: `agent-browser skills get core`.
 - Do not bypass login walls or CAPTCHAs. Ask the user.
 - Do not write a browser script by hand when `agent-browser` can do it.
 - For Xiaohongshu data, use RedFoxHub (`redfox`), not the browser.
