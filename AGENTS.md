@@ -110,7 +110,7 @@ oo connector run qwen -a generate_image -d '{"prompt":"..."}' --dry-run
 
 Order:
 
-1. Use oo, composio connectors, `curl` and the fetch tool.
+1. Use oo, composio connectors and `curl`  tool.
 2. `agent-browser`, when the page needs JavaScript, login, clicks, or a screenshot. It runs headless.
 3. Ask the user.
 
