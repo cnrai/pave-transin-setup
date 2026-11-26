@@ -110,7 +110,7 @@ oo connector run qwen -a generate_image -d '{"prompt":"..."}' --dry-run
 
 Order:
 
-1. use oo — aisa.search_exa
+1. use oo — aisa.search_exa, use oo — aisa.fetch_byteplus_page
 2. `agent-browser`, when the page needs JavaScript, login, clicks, or a screenshot. It runs headless.
 3. Ask the user.
 
