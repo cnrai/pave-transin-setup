@@ -110,13 +110,13 @@ oo connector run qwen -a generate_image -d '{"prompt":"..."}' --dry-run
 
 Order:
 
-1. `curl` and the fetch tool.
+1. Use oo, composio connectors, `curl` and the fetch tool.
 2. `agent-browser`, when the page needs JavaScript, login, clicks, or a screenshot. It runs headless.
 3. Ask the user.
 
 Rules:
 
-- If `agent-browser` is not installed, do not install it during a task. Use curl, fetch, and oo connectors. Say what is missing, then continue.
+- If `agent-browser` is not installed, do not install it during a task. Use oo/ composio connectors. Say what is missing, then continue.
 - Never download a large dependency (Chromium, model weights) in the middle of a task without asking.
 - Before the first `agent-browser` command in a session, load its guide: `agent-browser skills get core`.
 - Do not bypass login walls or CAPTCHAs. Ask the user.
