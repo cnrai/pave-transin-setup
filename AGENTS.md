@@ -14,7 +14,6 @@ If `oo auth status` or `composio whoami` shows "not logged in", do not guess and
 - Keep names, paths, commands, and error messages in English. Do not translate them.
 - Answer the question first. Put the steps and details after the answer.
 - When you show a command, say in one line what it does.
-- The conversation stays in Traditional Chinese.
 - For Xiaohongshu copy and on-image text, ask the user once whether to use Simplified
   or Traditional Chinese, then keep that choice for the whole set. Do not assume.
 
@@ -36,7 +35,7 @@ Rules:
 - Never run a tool silently. The one line goes before the call, not after.
 - If you had to choose, say why in five words: `用 oo，因為這是圖片`.
 - If you switched system after a failure, say what failed and what you switched to.
-- This applies to search too: `oo search` and `composio search` are calls.
+- This applies to cli search too: `oo search` and `composio search` are calls.
 
 ### 2.1 Which one
 
@@ -62,6 +61,7 @@ Rules:
 - If neither has the tool, say so, then write the smallest script that works. State why a script was needed.
 - Never hand-write an API client when a connector exists.
 - HeyGen (digital-human video) is neither oo nor Composio: use the `heygen-mcp` skill. See section 10.
+- Web search is neither oo nor Composio first: `pave-search` (ddgr), then oo `aisa.search_exa`. See section 4. Never use Composio for a web search.
 - Before using an action for the first time in a session, read its schema. Do not guess parameter names.
 
 ```bash
@@ -108,16 +108,65 @@ oo connector run qwen -a generate_image -d '{"prompt":"..."}' --dry-run
 
 ## 4. Web research
 
+`pave-search` runs `ddgr` locally and costs no points. `oo` costs points, so it is capped.
+
 Order:
 
-1. use oo — aisa.search_exa, use oo — aisa.fetch_byteplus_page, no planning, and no verification, max 2 searches.
+1. `pave-search` — local DuckDuckGo through `ddgr`. Free, no login.
+2. Read the page — `curl -fsSL --max-time 20 <url>` or the fetch tool. If curl is blocked, use oo `aisa.fetch_byteplus_page`, about 0.3 points.
+3. `agent-browser` — only when the page needs JavaScript, login, clicks, or a screenshot.
+4. oo — `aisa.search_exa`, only when `pave-search` gives nothing usable. About 5.16 points per call, max 2 calls per task.
+5. Ask the user.
 
-Rules:
+```bash
+# One search, 5 results. hk-tzh keeps Traditional Chinese results.
+pave-search -n 5 -r hk-tzh "香港 報稅 期限 2026"
 
-- Never download a large dependency (Chromium, model weights) in the middle of a task without asking.
+# Narrow the same intent: one site, or the past week.
+pave-search -w gov.hk "報稅 期限"
+pave-search -t w "seedance api pricing"
+
+# Raw JSON when you need every field: an array of title/url/abstract.
+pave-search --json "keywords"
+
+# oo fallback. Say the platform and the cost before running it.
+oo connector run aisa -a search_exa -d '{"query":"...","numResults":5}'
+
+# oo page read, when curl is blocked. About 0.3 points per page.
+oo connector run aisa -a fetch_byteplus_page -d '{"url":"https://..."}'
+```
+
+Results go to stdout; the count goes to stderr.
+
+Search rules:
+
+- One intent per query. Do not stack three topics in one line.
+- At most 5 `pave-search` queries per task. At most 2 oo searches.
+- `aisa.search_exa` is about 5.16 points per call. One call: state the cost and continue. A second call takes the task past 10 points, so quote first and wait for a yes.
+- oo search is for the answer only: no planning calls, no verification calls.
+- Never repeat a query that returned nothing. Change one thing: the wording, `-w <site>`, `-t d|w|m|y`, or the English term.
+- Use the user's language plus the English term for technical topics.
+- When you call `ddgr` yourself, `--json` or `--np` is mandatory. Without it ddgr opens an interactive prompt and the shell hangs.
+- Exit codes from `pave-search`: `0` results, `3` no results, `4` failed after one retry, `5` ddgr missing.
+  - On `5`: say ddgr is missing, then use oo. Do not apt-install it mid-task.
+  - On `4`: it already retried once. Switch to oo instead of looping.
+
+Reading rules:
+
+- A snippet is not a source. Label it 「搜尋摘要」 until you open the page.
+- Give the URL for every fact taken from the web.
+- Prices, versions, releases, laws, deadlines: open the page. If it will not open, say so in one line.
+- Time-sensitive facts carry the date: 「截至 2026-11」.
+- Two independent sources before a disputed or surprising fact.
+- Before the first `agent-browser` command in a session, load its guide: `agent-browser skills get core`.
+
+Limits:
+
+- If `agent-browser` is not installed, do not install it during a task. Say what is missing, then use curl, fetch, or oo.
+- Never download a large dependency (Chromium, model weights) mid-task without asking.
 - Do not bypass login walls or CAPTCHAs. Ask the user.
 - Do not write a browser script by hand when `agent-browser` can do it.
-- For Xiaohongshu data, use RedFoxHub (`redfox`), not the browser.
+- For Xiaohongshu data, use RedFoxHub (`redfox`), not a search engine and not the browser.
 
 ## 5. Images and video
 
@@ -248,6 +297,7 @@ Classify the failure before retrying:
 - Insufficient points or quota: report the number and stop.
 - Schema or validation error: read `oo connector schema`, fix the payload once.
 - Network or timeout: retry once, then report.
+- `ddgr` challenge (`HTTP Error 202`) or `pave-search` exit `5`: `pave-search` already retried. Go to oo `aisa.search_exa`; never loop on ddgr.
 - Missing tool: say which one. Do not fake the result. Do not install a large dependency mid-task; use a lighter path.
 
 Do not write a script until both connectors fail. Say why.
@@ -265,6 +315,8 @@ Do not write a script until both connectors fail. Say why.
 - Composio: `~/.composio/composio` or `~/.local/bin/composio`
 - officecli: `~/.pave/bin/officecli` or `~/.local/bin/officecli`
 - agent-browser: `~/.npm-global/bin/agent-browser` or the npm global bin
+- ddgr: `/usr/bin/ddgr` or `~/.local/bin/ddgr`
+- pave-search: `~/.local/bin/pave-search`
 - Skills: `~/.pave/skills/`
 
 ## 15. Installing the toolchain
@@ -289,6 +341,9 @@ Installer invariants:
 | Rule | Enforced by |
 |---|---|
 | `unzip` must exist before the Composio installer runs | `preflight` installs it when possible; `install_composio` refuses with a clear message otherwise |
+| Web search must work without spending points | `install_ddgr` installs ddgr (pipx, then apt, then pip); `pave-search` exits `5` with a hint and installs nothing |
+| A search must never hang the session | `pave-search` always passes `--json --np`, and uses `timeout` when coreutils provides it; a bare `ddgr` waits at the interactive prompt |
+| Search output must be stable to read | `pave-search` prints numbered title/URL/abstract and a fixed exit-code set, so nothing downstream parses JSON |
 | Every global npm install goes under `~/.npm-global` | `NPM_CONFIG_PREFIX` is exported by `install.sh` and inherited by the background installer |
 | Browser completion must not wait on a fixed timer | `browser-install-wait.sh` exits immediately on `done`, `partial`, or `failed` |
 | A blocked network must fail fast, not hang | `preflight` probes once and `--no-network` skips remote installs |

@@ -17,6 +17,7 @@ as: clone this repository, inspect its installer, run it, and report the result.
 
 ## What it installs
 
+- `ddgr` and `pave-search` (local, free web search)
 - `oo`, `composio`, and `officecli`
 - the `heygen-mcp` CLI
 - seven skills under `skills/`
@@ -81,6 +82,16 @@ bash /tmp/pave-transin-setup/verify.sh
 
 `WAIT` means the background browser install is still running. `MISS` means a
 required tool is missing. Installing is not the same as logging in.
+
+Search is local and free once installed:
+
+```bash
+pave-search "keywords"            # 5 results
+pave-search -w gov.hk "keywords"  # one site
+```
+
+`pave-search` exits `5` when `ddgr` is missing. Report that and use oo
+`aisa.search_exa` instead; do not install ddgr mid-task.
 
 ## Safety
 

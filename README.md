@@ -34,6 +34,8 @@ bash /tmp/pave-transin-setup/verify.sh
 
 | 項目 | 來源 | 大小 |
 |---|---|---|
+| `ddgr` | `pipx` / `apt-get` / `pip --user` | 小 |
+| `pave-search` | 本 repo `bin/pave-search` | 小 |
 | `oo` | `cli.oomol.com/install.sh` | 小 |
 | `composio` | `composio.dev/install --no-plugins` | 小 |
 | `officecli` | `d.officecli.ai/install.sh` | 小 |
@@ -69,6 +71,19 @@ bash browser-install-status.sh
 
 `--with-browser` 仍可接受，但已不需要。
 
+## 搜尋（免費，不扣點數）
+
+`pave-search` 包住 `ddgr`，在本機跑 DuckDuckGo，不需要登入：
+
+```bash
+pave-search "香港 報稅 期限 2026"     # 5 筆結果
+pave-search -w gov.hk "報稅 期限"     # 只在一個網站找
+pave-search -t w "seedance pricing"  # 只看過去一週
+pave-search -r tw-tzh "關鍵字"        # 指定地區
+```
+
+結果是編號、標題、網址、摘要。`ddgr` 被 DuckDuckGo 擋住時，它會自己重試一次；仍然失敗才改用 `oo` 的 `aisa.search_exa`，一個任務最多 2 次。
+
 ## 結果怎麼看
 
 `install.sh` 最後會印一張表，每個元件一行：`ok`、`skip`、`fail`、`plan`、`running`。
@@ -98,6 +113,7 @@ bash secret-scan.sh --history  # 所有 commit
 SKILL.md      agent 入口：說明這是 installer
 skill.yaml    installer manifest
 install.sh    主安裝，可重複執行
+bin/pave-search                包裝 ddgr 的搜尋指令，免費
 install-browser-background.sh  背景安裝 Playwright + Chrome
 browser-install-status.sh      查背景安裝狀態
 browser-install-wait.sh        等背景安裝完成

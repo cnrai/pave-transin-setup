@@ -110,6 +110,8 @@ bash /tmp/pave-transin-setup/verify.sh
 | composio | OK |
 | officecli | OK |
 | heygen-mcp | OK |
+| ddgr | OK 2.x |
+| pave-search | OK |
 | agent-browser | OK / 背景安裝中 |
 | Playwright + Chrome | 背景安裝中 / OK / partial |
 | 7 個 skills | 全部 OK |
@@ -161,6 +163,8 @@ Playwright + Chrome 的下載由背景子 session 監控；主對話先繼續。
 | apt 要 root | 跳過瀏覽器，改用 curl；或請用戶在宿主機裝 `xvfb`、`xfonts-base` |
 | Bash sandbox 限制 network/apt | 不要重試長命令；改用 `--no-network`，回報哪些 CLI 缺 |
 | `install.sh` 45 秒 timeout | 檢查 `~/.pave/browser-install/status.txt`；不要假設安裝完成 |
+| `pave-search` exit 5 | `ddgr` 沒裝；照實回報，改用 `oo` 的 `aisa.search_exa`，不要中途 `apt-get install` |
+| `pave-search` exit 4 | DuckDuckGo 回挑戰頁，已重試一次；改用 `oo`，不要一直重跑 |
 | 安裝腳本 exit 1 | 把 summary 表和 `!` 開頭的行原文貼給用戶，不要摘要成「失敗了」 |
 | `verify.sh` exit 1 | 至少一個 `MISS`；逐項對照，不要把 `SKIP` 當成失敗 |
 | `xvfb-run` 缺失 | 背景安裝會嘗試 `sudo -n apt-get install -y xvfb`；沒有 root 時先跳過，改用 curl 或請用戶在宿主機裝 |
@@ -174,6 +178,7 @@ Playwright + Chrome 的下載由背景子 session 監控；主對話先繼續。
 | `browser-install-status.sh` | 查詢背景瀏覽器安裝狀態與最近 log |
 | `browser-install-wait.sh` | 等到完成才返回，適合背景子 session |
 | `verify.sh` | 逐項檢查並印表 |
+| `bin/pave-search` | 包裝 `ddgr`，裝到 `~/.local/bin/pave-search` |
 | `secret-scan.sh` | 掃 credential 與個人 email；有 credential 就 exit 1 |
 | `AGENTS.md` | 可選的全局規則樣板；只在 `--agents` 時寫入 |
 | `skills/` | 7 個 skill，複製到 `~/.pave/skills/` |

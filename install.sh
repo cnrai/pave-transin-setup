@@ -225,6 +225,48 @@ write_agents() {
   fi
 }
 
+# ---------------------------------------------------------------- pave-search
+install_search_helper() {
+  step "pave-search (ddgr wrapper)"
+  local src="$REPO_DIR/bin/pave-search"
+  local dest="$HOME/.local/bin/pave-search"
+  if [ ! -f "$src" ]; then warn "missing $src"; record pave-search skip "helper not in repo"; return 0; fi
+  if [ "$DRY_RUN" -eq 1 ]; then plan "copy pave-search to $dest"; record pave-search plan "would copy"; return 0; fi
+  mkdir -p "$(dirname "$dest")"
+  install -m 0755 "$src" "$dest"
+  ok "$dest"
+  record pave-search ok "installed"
+}
+
+# ---------------------------------------------------------------- ddgr
+install_ddgr_pkg() {
+  if have pipx; then
+    run_limited 180 pipx install ddgr >/dev/null 2>&1 && return 0
+  fi
+  if [ "$ALLOW_APT" -eq 1 ] && have apt-get; then
+    as_root_limited 120 apt-get install -y ddgr >/dev/null 2>&1 && return 0
+    as_root_limited 60 apt-get update >/dev/null 2>&1 &&
+      as_root_limited 120 apt-get install -y ddgr >/dev/null 2>&1 && return 0
+  fi
+  if have python3 && python3 -m pip --version >/dev/null 2>&1; then
+    run_limited 120 python3 -m pip install --user ddgr >/dev/null 2>&1 && return 0
+  fi
+  return 1
+}
+
+install_ddgr() {
+  step "ddgr (local web search)"
+  if have ddgr; then ok "already: $(ddgr --version 2>/dev/null | head -1 || echo present)"; record ddgr ok "already present"; return 0; fi
+  if [ "$NETWORK_AVAILABLE" -ne 1 ]; then warn "skipped: network unavailable"; record ddgr skip "network unavailable"; return 0; fi
+  if [ "$DRY_RUN" -eq 1 ]; then plan "install ddgr (pipx, apt-get, or pip --user)"; record ddgr plan "would install"; return 0; fi
+  install_ddgr_pkg || true
+  export PATH="$HOME/.local/bin:$PATH"
+  if have ddgr; then ok "installed"; record ddgr ok "installed"; return 0; fi
+  warn "ddgr install failed; web search falls back to oo aisa.search_exa"
+  record ddgr fail "pipx, apt, and pip all failed"
+  return 1
+}
+
 # ---------------------------------------------------------------- oo
 install_oo() {
   step "oo (OOMOL connectors)"
@@ -362,10 +404,12 @@ fi
 
 preflight
 copy_skills
+install_search_helper
 write_agents
 
 if [ "$SKILLS_ONLY" -ne 1 ]; then
   failures=0
+  install_ddgr || failures=$((failures + 1))
   install_oo || failures=$((failures + 1))
   install_composio || failures=$((failures + 1))
   install_officecli || failures=$((failures + 1))

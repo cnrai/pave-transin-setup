@@ -42,10 +42,12 @@ echo "pave-setup verify  home=$HOME"
 echo
 
 echo "CLI"
-check "oo"         oo --version
-check "composio"   composio --version
-check "officecli"  officecli --version
-check "heygen-mcp" heygen-mcp --help
+check "oo"          oo --version
+check "composio"    composio --version
+check "officecli"   officecli --version
+check "heygen-mcp"  heygen-mcp --help
+check "ddgr"        ddgr --version
+check "pave-search" pave-search --version
 if has agent-browser; then
   row "agent-browser" agent-browser --version
 else
