@@ -55,6 +55,10 @@ done
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SKILL_SRC="$REPO_DIR/skills"
+
+# Pinned versions, one file — see pins.sh header for the bump procedure.
+# shellcheck source=pins.sh
+. "$REPO_DIR/pins.sh" 2>/dev/null || warn "pins.sh missing; falling back to latest"
 PAVE_HOME="${PAVE_HOME:-$HOME/.pave}"
 SKILLS_DIR="$PAVE_HOME/skills"
 NPM_PREFIX="${NPM_CONFIG_PREFIX:-$HOME/.npm-global}"
@@ -241,7 +245,7 @@ install_search_helper() {
 # ---------------------------------------------------------------- ddgr
 install_ddgr_pkg() {
   if have pipx; then
-    run_limited 180 pipx install ddgr >/dev/null 2>&1 && return 0
+    run_limited 180 pipx install "ddgr==$DDGR_VERSION" >/dev/null 2>&1 && return 0
   fi
   if [ "$ALLOW_APT" -eq 1 ] && have apt-get; then
     as_root_limited 120 apt-get install -y ddgr >/dev/null 2>&1 && return 0
@@ -249,7 +253,7 @@ install_ddgr_pkg() {
       as_root_limited 120 apt-get install -y ddgr >/dev/null 2>&1 && return 0
   fi
   if have python3 && python3 -m pip --version >/dev/null 2>&1; then
-    run_limited 120 python3 -m pip install --user ddgr >/dev/null 2>&1 && return 0
+    run_limited 120 python3 -m pip install --user "ddgr==$DDGR_VERSION" >/dev/null 2>&1 && return 0
   fi
   return 1
 }
@@ -258,7 +262,7 @@ install_ddgr() {
   step "ddgr (local web search)"
   if have ddgr; then ok "already: $(ddgr --version 2>/dev/null | head -1 || echo present)"; record ddgr ok "already present"; return 0; fi
   if [ "$NETWORK_AVAILABLE" -ne 1 ]; then warn "skipped: network unavailable"; record ddgr skip "network unavailable"; return 0; fi
-  if [ "$DRY_RUN" -eq 1 ]; then plan "install ddgr (pipx, apt-get, or pip --user)"; record ddgr plan "would install"; return 0; fi
+  if [ "$DRY_RUN" -eq 1 ]; then plan "install ddgr $DDGR_VERSION (pipx, apt-get, or pip --user)"; record ddgr plan "would install"; return 0; fi
   install_ddgr_pkg || true
   export PATH="$HOME/.local/bin:$PATH"
   if have ddgr; then ok "installed"; record ddgr ok "installed"; return 0; fi
