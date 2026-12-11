@@ -71,6 +71,22 @@ bash browser-install-status.sh
 
 `--with-browser` 仍可接受，但已不需要。
 
+## 版本鎖定
+
+會從套件管理器裝的工具都鎖版本，數字集中在 `pins.sh`：
+
+| 工具 | 鎖定 | 由誰安裝 |
+|---|---|---|
+| `ddgr` | 2.2 | `install.sh`（pipx 或 pip） |
+| `agent-browser` | 0.45.0 | `install-browser-background.sh` |
+| `playwright` | 1.66.0 | `install-browser-background.sh` |
+
+同一個 demo 隔一星期再跑，裝到的是同一版。
+
+**要升級**：只改 `pins.sh` 一行，同一個 commit 內更新上面這張表，然後在訓練映像上重跑 `verify.sh`。版本不應該「自己」跳。
+
+`oo`、`composio`、`officecli` 是用 vendor 自己的腳本（`cli.oomol.com`、`composio.dev`、`d.officecli.ai`）以 pipe 方式安裝，那些腳本不收版本參數，所以在這裡鎖不到。它們只能記錄：目前觀察日期 2026-12-11。要真正固定，得把腳本 vendor 進 repo 並記下 sha256。
+
 ## 搜尋（免費，不扣點數）
 
 `pave-search` 包住 `ddgr`，在本機跑 DuckDuckGo，不需要登入：

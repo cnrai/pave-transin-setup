@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 set -uo pipefail
 
+# Pinned versions, one file — see pins.sh header for the bump procedure.
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/pins.sh" 2>/dev/null || true
+
 PAVE_HOME="${PAVE_HOME:-$HOME/.pave}"
 SKILLS_DIR="${PAVE_HOME}/skills"
 STATE_DIR="${PAVE_HOME}/browser-install"
@@ -76,7 +79,7 @@ fi
 
 write_status "running" "agent-browser"
 if ! command -v agent-browser >/dev/null 2>&1; then
-  run npm install -g agent-browser || exit 1
+  run npm install -g "agent-browser@$AGENT_BROWSER_VERSION" || exit 1
 fi
 if run agent-browser install; then
   AGENT_BROWSER_STATUS="ok"
@@ -95,7 +98,7 @@ if [ ! -f "$SKILLS_DIR/heygen-mcp/package.json" ]; then
   printf 'heygen-mcp skill not found at %s\n' "$SKILLS_DIR/heygen-mcp" >> "$LOG_FILE"
   exit 1
 fi
-if ! ( cd "$SKILLS_DIR/heygen-mcp" && run npm install playwright --no-save --no-package-lock --no-audit --no-fund ); then
+if ! ( cd "$SKILLS_DIR/heygen-mcp" && run npm install "playwright@$PLAYWRIGHT_VERSION" --no-save --no-package-lock --no-audit --no-fund ); then
   exit 1
 fi
 
